@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedStock — Medicine Inventory Management System</title>
+  <style>
+    :root {
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-900: #064e3b;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --amber-50: #fffbeb;
+      --amber-600: #d97706;
+      --rose-50: #fff1f2;
+      --rose-600: #e11d48;
+      --sky-50: #f0f9ff;
+      --sky-700: #0369a1;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--emerald-900);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--emerald-500);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--emerald-500);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--emerald-900);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--emerald-100);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--emerald-500);
+      color: var(--emerald-900);
+    }
+    .btn-primary:hover { background: #34d399; }
+
+    .btn-dark {
+      background: var(--emerald-700);
+      color: #fff;
+    }
+    .btn-dark:hover { background: var(--emerald-600); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--slate-700);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover { background: var(--slate-100); }
+
+    .btn-header-outline {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+    }
+    .btn-header-outline:hover { background: rgba(255,255,255,0.18); }
+
+    .btn-sm { padding: 4px 8px; font-size: 0.74rem; }
+
+    .btn-danger {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: #fecdd3;
+    }
+    .btn-danger:hover { background: #ffe4e6; }
+
+    /* Main Container */
+    .container {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--emerald-500);
+    }
+
+    .kpi-card.warn { border-top-color: var(--amber-600); }
+    .kpi-card.danger { border-top-color: var(--rose-600); }
+    .kpi-card.info { border-top-color: var(--sky-700); }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-note {
+      margin-top: 2px;
+      font-size: 0.73rem;
+      color: var(--slate-500);
+    }
+
+    /* Panel */
+    .panel {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--slate-200);
+      background: var(--slate-50);
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--slate-500);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--emerald-700);
+      border-bottom-color: var(--emerald-600);
+      background: #fff;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-panel { display: none; padding: 16px; }
+    .tab-panel.active { display: block; }
+
+    /* Filters Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input[type="search"],
+    .toolbar select {
+      border: 1.5px solid var(--slate-300);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--slate-900);
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .toolbar .right-tools {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--slate-200);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--emerald-700); }
+
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    tbody tr:hover { background: var(--slate-50); }
+
+    .med-name { font-weight: 700; color: var(--slate-900); }
+    .med-meta { font-size: 0.74rem; color: var(--slate-500); margin-top: 2px; }
+
+    .qty-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--slate-300);
+      background: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--slate-700);
+    }
+    .qty-btn:hover { background: var(--emerald-50); border-color: var(--emerald-500); color: var(--emerald-700); }
+
+    .qty-num { min-width: 30px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #a7f3d0; }
+    .badge-low { background: var(--amber-50); color: var(--amber-600); border: 1px solid #fde68a; }
+    .badge-expiring { background: var(--sky-50); color: var(--sky-700); border: 1px solid #bae6fd; }
+    .badge-expired { background: var(--rose-50); color: var(--rose-600); border: 1px solid #fecdd3; }
+
+    .row-actions { display: flex; gap: 6px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--slate-500);
+      font-size: 0.9rem;
+    }
+
+    /* Schema View */
+    pre.sql-box {
+      background: #0f172a;
+      color: #a7f3d0;
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: var(--emerald-900);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 { margin: 0; font-size: 1rem; }
+
+    .close-btn {
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-field label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    .form-field input,
+    .form-field select {
+      border: 1.5px solid var(--slate-300);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .footer {
+      max-width: 1360px;
+      margin: 18px auto 28px;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 0.77rem;
+      color: var(--slate-500);
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .modal-body { grid-template-columns: 1fr; }
+      .container { padding: 0 12px; }
+      .topbar { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">+</div>
+      <div>
+        <h1>MedStock Inventory Manager</h1>
+        <p>Structured Medicine Records, Stock Tracking &amp; Expiry Visibility</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="exportCsvBtn" class="btn btn-header-outline">Export CSV</button>
+      <button id="openAddBtn" class="btn btn-primary">+ Add Medicine</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="Inventory Summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Medicines</div>
+        <div id="kpiSkus" class="kpi-value">0</div>
+        <div class="kpi-note">Active batch records</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Total Stock Units</div>
+        <div id="kpiUnits" class="kpi-value">0</div>
+        <div class="kpi-note">Across all categories</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Low Stock Alerts</div>
+        <div id="kpiLow" class="kpi-value">0</div>
+        <div class="kpi-note">At or below reorder level</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Expiring / Expired</div>
+        <div id="kpiExpiry" class="kpi-value">0</div>
+        <div class="kpi-note">Within 60 days or past</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Inventory Value</div>
+        <div id="kpiValue" class="kpi-value">&#8377;0</div>
+        <div class="kpi-note">Based on unit price</div>
+      </div>
+    </section>
+
+    <!-- Main Tabbed Panel -->
+    <section class="panel">
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="inventoryTab">Inventory Records</button>
+        <button class="tab-btn" data-tab="historyTab">Stock Movement Log</button>
+        <button class="tab-btn" data-tab="schemaTab">SQL Database Schema</button>
+      </div>
+
+      <!-- Inventory Tab -->
+      <div id="inventoryTab" class="tab-panel active">
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search by medicine name, batch ID, or supplier..." />
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="ALL">All Categories</option>
+            <option value="Analgesic">Analgesic</option>
+            <option value="Antibiotic">Antibiotic</option>
+            <option value="Antipyretic">Antipyretic</option>
+            <option value="Cardiac">Cardiac</option>
+            <option value="Diabetes">Diabetes</option>
+            <option value="Respiratory">Respiratory</option>
+            <option value="Vitamin / OTC">Vitamin / OTC</option>
+          </select>
+          <select id="statusFilter" aria-label="Filter by stock status">
+            <option value="ALL">All Statuses</option>
+            <option value="OK">In Stock</option>
+            <option value="LOW">Low Stock</option>
+            <option value="EXPIRING">Expiring Soon</option>
+            <option value="EXPIRED">Expired</option>
+          </select>
+          <div class="right-tools">
+            <button id="resetDemoBtn" class="btn btn-outline btn-sm">Reset Sample Data</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch ID</th>
+                <th class="sortable" data-sort="name">Medicine &amp; Form &#8645;</th>
+                <th>Category</th>
+                <th class="sortable" data-sort="qty">Stock Qty &#8645;</th>
+                <th class="num">Reorder</th>
+                <th class="sortable" data-sort="expiry">Expiry Date &#8645;</th>
+                <th class="num">Unit Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state" hidden>No medicine records match your current search or filters.</div>
+        </div>
+      </div>
+
+      <!-- Stock Movement Log Tab -->
+      <div id="historyTab" class="tab-panel">
+        <div class="toolbar">
+          <span style="font-size:0.84rem;font-weight:700;color:var(--slate-700);">Recent inventory additions, adjustments, and removals (stored locally in your browser).</span>
+          <div class="right-tools">
+            <button id="clearLogBtn" class="btn btn-outline btn-sm">Clear History</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Medicine (Batch)</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SQL Schema Tab -->
+      <div id="schemaTab" class="tab-panel">
+        <pre class="sql-box">-- Relational Database Schema (database/schema.sql)
+CREATE TABLE suppliers (
+  supplier_id   INT PRIMARY KEY,
+  supplier_name VARCHAR(120) NOT NULL,
+  contact_phone VARCHAR(25),
+  email         VARCHAR(120)
+);
+
+CREATE TABLE medicines (
+  medicine_id   INT PRIMARY KEY,
+  batch_no      VARCHAR(40) UNIQUE NOT NULL,
+  name          VARCHAR(120) NOT NULL,
+  dosage_form   VARCHAR(40) NOT NULL,
+  category      VARCHAR(50) NOT NULL,
+  quantity      INT NOT NULL CHECK (quantity &gt;= 0),
+  reorder_level INT NOT NULL DEFAULT 20,
+  unit_price    DECIMAL(10, 2) NOT NULL,
+  expiry_date   DATE NOT NULL,
+  supplier_id   INT REFERENCES suppliers(supplier_id),
+  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE stock_transactions (
+  tx_id         INT PRIMARY KEY,
+  medicine_id   INT NOT NULL REFERENCES medicines(medicine_id),
+  tx_type       VARCHAR(20) NOT NULL, -- 'STOCK_IN' | 'DISPENSE' | 'ADJUST'
+  qty_delta     INT NOT NULL,
+  notes         VARCHAR(200),
+  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div id="medModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form id="medForm" class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Medicine Record</h3>
+        <button type="button" id="closeModalBtn" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId" />
+        <div class="form-field full">
+          <label for="medName">Medicine Name *</label>
+          <input id="medName" required placeholder="e.g. Paracetamol 500mg" />
+        </div>
+        <div class="form-field">
+          <label for="medBatch">Batch ID *</label>
+          <input id="medBatch" required placeholder="e.g. BATCH-204" />
+        </div>
+        <div class="form-field">
+          <label for="medCategory">Category</label>
+          <select id="medCategory">
+            <option>Analgesic</option>
+            <option>Antibiotic</option>
+            <option>Antipyretic</option>
+            <option>Cardiac</option>
+            <option>Diabetes</option>
+            <option>Respiratory</option>
+            <option>Vitamin / OTC</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="medFormType">Dosage Form</label>
+          <select id="medFormType">
+            <option>Tablet</option>
+            <option>Capsule</option>
+            <option>Syrup</option>
+            <option>Injection</option>
+            <option>Inhaler</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="medSupplier">Supplier</label>
+          <input id="medSupplier" placeholder="e.g. Apollo Pharma Dist." />
+        </div>
+        <div class="form-field">
+          <label for="medQty">Stock Quantity *</label>
+          <input id="medQty" type="number" min="0" required value="50" />
+        </div>
+        <div class="form-field">
+          <label for="medReorder">Reorder Level *</label>
+          <input id="medReorder" type="number" min="0" required value="20" />
+        </div>
+        <div class="form-field">
+          <label for="medPrice">Unit Price (&#8377;) *</label>
+          <input id="medPrice" type="number" min="0" step="0.01" required value="15.00" />
+        </div>
+        <div class="form-field">
+          <label for="medExpiry">Expiry Date *</label>
+          <input id="medExpiry" type="date" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelModalBtn" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-dark">Save Record</button>
+      </div>
+    </form>
+  </div>
+
+  <footer class="footer">
+    MedStock &bull; Medicine Inventory Management System &bull; HTML5 + CSS3 + JS (<code>localStorage</code>) + Relational SQL Schema
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "medstock_inventory_v1";
+      const LOG_KEY = "medstock_history_v1";
+
+      function offsetDate(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+
+      const SEED_DATA = [
+        { id: "m1", batch: "PAR-2601", name: "Paracetamol 500mg", form: "Tablet", category: "Antipyretic", qty: 180, reorder: 40, price: 2.5, expiry: offsetDate(290), supplier: "MedLife Distributors" },
+        { id: "m2", batch: "AMX-2604", name: "Amoxicillin 250mg", form: "Capsule", category: "Antibiotic", qty: 18, reorder: 30, price: 14.0, expiry: offsetDate(140), supplier: "Apex Pharma Supply" },
+        { id: "m3", batch: "MET-2512", name: "Metformin 500mg", form: "Tablet", category: "Diabetes", qty: 95, reorder: 35, price: 6.2, expiry: offsetDate(38), supplier: "SunCare Healthcare" },
+        { id: "m4", batch: "ATR-2602", name: "Atorvastatin 10mg", form: "Tablet", category: "Cardiac", qty: 64, reorder: 25, price: 11.5, expiry: offsetDate(220), supplier: "MedLife Distributors" },
+        { id: "m5", batch: "SAL-2608", name: "Salbutamol Inhaler", form: "Inhaler", category: "Respiratory", qty: 9, reorder: 15, price: 185.0, expiry: offsetDate(410), supplier: "Respira Labs" },
+        { id: "m6", batch: "IBU-2503", name: "Ibuprofen 400mg", form: "Tablet", category: "Analgesic", qty: 42, reorder: 20, price: 4.8, expiry: offsetDate(-12), supplier: "Apex Pharma Supply" },
+        { id: "m7", batch: "VIT-2610", name: "Vitamin D3 60K IU", form: "Capsule", category: "Vitamin / OTC", qty: 120, reorder: 25, price: 32.0, expiry: offsetDate(320), supplier: "NutriCore India" },
+        { id: "m8", batch: "CEI-2605", name: "Cetirizine Syrup 60ml", form: "Syrup", category: "Respiratory", qty: 26, reorder: 20, price: 48.0, expiry: offsetDate(48), supplier: "SunCare Healthcare" },
+      ];
+
+      let inventory = loadJson(STORAGE_KEY, null) || SEED_DATA.map((x) => ({ ...x }));
+      let history = loadJson(LOG_KEY, null) || [
+        { ts: new Date().toLocaleString(), action: "INIT", item: "Sample Dataset", detail: "Loaded 8 structured medicine records." }
+      ];
+      let sortState = { key: "name", dir: 1 };
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+          localStorage.setItem(LOG_KEY, JSON.stringify(history));
+        } catch (_) { /* ignore storage quota errors */ }
+      }
+
+      function recordLog(action, item, detail) {
+        history.unshift({ ts: new Date().toLocaleString(), action, item, detail });
+        if (history.length > 80) history.pop();
+        persist();
+        renderHistory();
+      }
+
+      function daysUntil(dateStr) {
+        const target = new Date(dateStr + "T00:00:00");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.round((target - today) / 86400000);
+      }
+
+      function getStatus(item) {
+        const d = daysUntil(item.expiry);
+        if (d < 0) return { code: "EXPIRED", label: "Expired", cls: "badge-expired" };
+        if (d <= 60) return { code: "EXPIRING", label: `Exp in ${d}d`, cls: "badge-expiring" };
+        if (item.qty <= item.reorder) return { code: "LOW", label: "Low Stock", cls: "badge-low" };
+        return { code: "OK", label: "In Stock", cls: "badge-ok" };
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderKPIs() {
+        const totalSkus = inventory.length;
+        const totalUnits = inventory.reduce((s, m) => s + Number(m.qty), 0);
+        const lowCount = inventory.filter((m) => Number(m.qty) <= Number(m.reorder)).length;
+        const expCount = inventory.filter((m) => daysUntil(m.expiry) <= 60).length;
+        const totalVal = inventory.reduce((s, m) => s + Number(m.qty) * Number(m.price), 0);
+
+        document.getElementById("kpiSkus").textContent = String(totalSkus);
+        document.getElementById("kpiUnits").textContent = totalUnits.toLocaleString("en-IN");
+        document.getElementById("kpiLow").textContent = String(lowCount);
+        document.getElementById("kpiExpiry").textContent = String(expCount);
+        document.getElementById("kpiValue").textContent = "₹" + totalVal.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      }
+
+      function getFilteredRows() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const cat = document.getElementById("categoryFilter").value;
+        const st = document.getElementById("statusFilter").value;
+
+        return inventory
+          .filter((item) => {
+            if (cat !== "ALL" && item.category !== cat) return false;
+            const statusCode = getStatus(item).code;
+            if (st === "LOW" && item.qty > item.reorder) return false;
+            if ((st === "OK" || st === "EXPIRING" || st === "EXPIRED") && statusCode !== st) return false;
+            if (!q) return true;
+            return (
+              item.name.toLowerCase().includes(q) ||
+              item.batch.toLowerCase().includes(q) ||
+              (item.supplier || "").toLowerCase().includes(q)
+            );
+          })
+          .sort((a, b) => {
+            const k = sortState.key;
+            if (k === "qty") return (a.qty - b.qty) * sortState.dir;
+            if (k === "expiry") return a.expiry.localeCompare(b.expiry) * sortState.dir;
+            return a.name.localeCompare(b.name) * sortState.dir;
+          });
+      }
+
+      function renderTable() {
+        const rows = getFilteredRows();
+        const body = document.getElementById("inventoryBody");
+        const empty = document.getElementById("emptyState");
+        body.innerHTML = "";
+        empty.hidden = rows.length > 0;
+
+        for (const item of rows) {
+          const st = getStatus(item);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>${esc(item.batch)}</code></td>
+            <td>
+              <div class="med-name">${esc(item.name)}</div>
+              <div class="med-meta">${esc(item.form)}${item.supplier ? " • " + esc(item.supplier) : ""}</div>
+            </td>
+            <td>${esc(item.category)}</td>
+            <td>
+              <div class="qty-cell">
+                <button class="qty-btn" data-act="dec" data-id="${esc(item.id)}" title="Dispense 1">−</button>
+                <span class="qty-num">${item.qty}</span>
+                <button class="qty-btn" data-act="inc" data-id="${esc(item.id)}" title="Add 1">+</button>
+              </div>
+            </td>
+            <td class="num">${item.reorder}</td>
+            <td>${esc(item.expiry)}</td>
+            <td class="num">₹${Number(item.price).toFixed(2)}</td>
+            <td><span class="badge ${st.cls}">${esc(st.label)}</span></td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-outline btn-sm" data-act="edit" data-id="${esc(item.id)}">Edit</button>
+                <button class="btn btn-danger btn-sm" data-act="del" data-id="${esc(item.id)}">Delete</button>
+              </div>
+            </td>
+          `;
+          body.appendChild(tr);
+        }
+        renderKPIs();
+      }
+
+      function renderHistory() {
+        const body = document.getElementById("historyBody");
+        body.innerHTML = history
+          .map(
+            (h) => `
+          <tr>
+            <td>${esc(h.ts)}</td>
+            <td><strong>${esc(h.action)}</strong></td>
+            <td>${esc(h.item)}</td>
+            <td>${esc(h.detail)}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      // Modal controls
+      const modal = document.getElementById("medModal");
+      const form = document.getElementById("medForm");
+
+      function openModal(item = null) {
+        document.getElementById("modalTitle").textContent = item ? "Edit Medicine Record" : "Add Medicine Record";
+        document.getElementById("editId").value = item ? item.id : "";
+        document.getElementById("medName").value = item ? item.name : "";
+        document.getElementById("medBatch").value = item ? item.batch : "";
+        document.getElementById("medCategory").value = item ? item.category : "Analgesic";
+        document.getElementById("medFormType").value = item ? item.form : "Tablet";
+        document.getElementById("medSupplier").value = item ? item.supplier || "" : "";
+        document.getElementById("medQty").value = item ? item.qty : 50;
+        document.getElementById("medReorder").value = item ? item.reorder : 20;
+        document.getElementById("medPrice").value = item ? item.price : 15;
+        document.getElementById("medExpiry").value = item ? item.expiry : offsetDate(180);
+        modal.classList.add("open");
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+      }
+
+      document.getElementById("openAddBtn").addEventListener("click", () => openModal(null));
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("editId").value;
+        const payload = {
+          id: editId || "m" + Date.now(),
+          name: document.getElementById("medName").value.trim(),
+          batch: document.getElementById("medBatch").value.trim().toUpperCase(),
+          category: document.getElementById("medCategory").value,
+          form: document.getElementById("medFormType").value,
+          supplier: document.getElementById("medSupplier").value.trim(),
+          qty: Math.max(0, Number(document.getElementById("medQty").value)),
+          reorder: Math.max(0, Number(document.getElementById("medReorder").value)),
+          price: Math.max(0, Number(document.getElementById("medPrice").value)),
+          expiry: document.getElementById("medExpiry").value,
+        };
+
+        if (editId) {
+          const idx = inventory.findIndex((m) => m.id === editId);
+          if (idx !== -1) inventory[idx] = payload;
+          recordLog("EDIT", `${payload.name} (${payload.batch})`, `Updated record — Qty: ${payload.qty}, Exp: ${payload.expiry}`);
+        } else {
+          inventory.unshift(payload);
+          recordLog("ADD", `${payload.name} (${payload.batch})`, `Added new batch — Qty: ${payload.qty}`);
+        }
+
+        persist();
+        closeModal();
+        renderTable();
+      });
+
+      // Row actions delegation
+      document.getElementById("inventoryBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const item = inventory.find((m) => m.id === id);
+        if (!item) return;
+
+        if (act === "inc") {
+          item.qty += 1;
+          recordLog("STOCK_IN", `${item.name} (${item.batch})`, `Stock increased to ${item.qty}`);
+        } else if (act === "dec" && item.qty > 0) {
+          item.qty -= 1;
+          recordLog("DISPENSE", `${item.name} (${item.batch})`, `Dispensed 1 unit — remaining ${item.qty}`);
+        } else if (act === "edit") {
+          openModal(item);
+          return;
+        } else if (act === "del") {
+          inventory = inventory.filter((m) => m.id !== id);
+          recordLog("DELETE", `${item.name} (${item.batch})`, "Removed record from inventory.");
+        }
+        persist();
+        renderTable();
+      });
+
+      // Filters & Sorting
+      ["searchInput", "categoryFilter", "statusFilter"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderTable);
+        document.getElementById(id).addEventListener("change", renderTable);
+      });
+
+      document.querySelectorAll("th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (sortState.key === key) sortState.dir *= -1;
+          else sortState = { key, dir: 1 };
+          renderTable();
+        });
+      });
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const headers = ["Batch ID", "Medicine Name", "Form", "Category", "Quantity", "Reorder Level", "Expiry Date", "Unit Price", "Supplier", "Status"];
+        const lines = [headers.join(",")];
+        for (const m of inventory) {
+          lines.push([
+            m.batch, `"${m.name.replace(/"/g, '""')}"`, m.form, m.category,
+            m.qty, m.reorder, m.expiry, m.price, `"${(m.supplier || "").replace(/"/g, '""')}"`, getStatus(m).label
+          ].join(","));
+        }
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "medstock_inventory.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        recordLog("EXPORT", "CSV Backup", `Exported ${inventory.length} records to medstock_inventory.csv`);
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        inventory = SEED_DATA.map((x) => ({ ...x }));
+        persist();
+        recordLog("RESET", "Sample Dataset", "Restored default 8 medicine records.");
+        renderTable();
+      });
+
+      document.getElementById("clearLogBtn").addEventListener("click", () => {
+        history = [];
+        persist();
+        renderHistory();
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Boot
+      renderTable();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
